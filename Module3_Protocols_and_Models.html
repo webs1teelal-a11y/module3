@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 3 — Protocols and Models</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #f0eeea;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #e8e6e0;
+      --text2: #a8a69e;
+      --text3: #6e6c66;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .shell { max-width: 740px; margin: 0 auto; padding: 0 16px 80px; }
+
+  /* ── Hero ── */
+  .hero { text-align: center; padding: 2.5rem 0 1.5rem; }
+  .hero h1 { font-size: 26px; font-weight: 600; color: var(--text); }
+  .hero p  { font-size: 14px; color: var(--text2); margin-top: 6px; }
+  .hero-badge {
+    display: inline-block; margin-top: 10px; padding: 4px 14px;
+    background: #E6F1FB; color: #0C447C; border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+
+  /* ── Nav ── */
+  .nav {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    padding: 1rem 0 1.5rem; position: sticky; top: 0; z-index: 99;
+    background: var(--bg); border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .nav-btn {
+    padding: 7px 15px; border-radius: 20px; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--border2); background: var(--bg2); color: var(--text2);
+    font-weight: 400; transition: all .18s; user-select: none;
+  }
+  .nav-btn:hover { background: var(--bg3); color: var(--text); }
+  .nav-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* ── Sections ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .sec-title { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .sec-sub   { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 12px;
+  }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .card-body  { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block; padding: 3px 11px; border-radius: 12px;
+    font-size: 12px; font-weight: 500; margin-bottom: 8px;
+  }
+  .b-blue   { background:#E6F1FB; color:#0C447C; }
+  .b-teal   { background:#E1F5EE; color:#085041; }
+  .b-amber  { background:#FAEEDA; color:#633806; }
+  .b-coral  { background:#FAECE7; color:#4A1B0C; }
+  .b-purple { background:#EEEDFE; color:#26215C; }
+  .b-green  { background:#EAF3DE; color:#173404; }
+  .b-red    { background:#FCEBEB; color:#501313; }
+
+  /* ── Highlight boxes ── */
+  .hl {
+    border-left: 3px solid; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 16px; margin-bottom: 14px; font-size: 13px; line-height: 1.7;
+  }
+  .hl.info    { border-color:#378ADD; background:#E6F1FB; color:#0C447C; }
+  .hl.warn    { border-color:#BA7517; background:#FAEEDA; color:#633806; }
+  .hl.success { border-color:#3B6D11; background:#EAF3DE; color:#173404; }
+  @media (prefers-color-scheme:dark) {
+    .hl.info    { background:#042C53; color:#85B7EB; border-color:#378ADD; }
+    .hl.warn    { background:#412402; color:#FAC775; border-color:#BA7517; }
+    .hl.success { background:#173404; color:#C0DD97; border-color:#3B6D11; }
+  }
+
+  /* ── Grid ── */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  @media(max-width:520px){ .g2,.g3{ grid-template-columns:1fr; } }
+
+  /* ── Flow row ── */
+  .flow-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:1rem 0; }
+  .fnode {
+    padding:8px 14px; border-radius:var(--radius-sm); font-size:13px; font-weight:500;
+    border:1px solid var(--border2); background:var(--bg2); color:var(--text);
+  }
+  .farrow { color:var(--text3); font-size:20px; }
+
+  /* ── Table ── */
+  .tbl-wrap { overflow-x:auto; margin-top:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:right; padding:8px 12px; font-weight:600; color:var(--text2); font-size:12px; border-bottom:1px solid var(--border); }
+  td { padding:9px 12px; border-bottom:0.5px solid var(--border); color:var(--text); vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+
+  /* ── Delivery demo ── */
+  .d-row { display:flex; gap:10px; margin:1rem 0; }
+  .d-card {
+    flex:1; border:1px solid var(--border); border-radius:var(--radius);
+    padding:14px 10px; text-align:center; background:var(--bg); cursor:pointer;
+    transition:all .18s;
+  }
+  .d-card:hover { background:var(--bg2); }
+  .d-card.sel { border:2px solid #378ADD; background:#E6F1FB; }
+  .d-title { font-size:13px; font-weight:600; color:var(--text); margin-top:8px; }
+  .d-desc  { font-size:12px; color:var(--text2); margin-top:3px; }
+
+  /* ── PDU steps ── */
+  .pdu-step {
+    display:flex; align-items:center; gap:12px; padding:10px 14px;
+    border:1px solid var(--border); background:var(--bg);
+    margin-bottom:-1px; cursor:default; transition:background .15s;
+  }
+  .pdu-step:first-child { border-radius:var(--radius-sm) var(--radius-sm) 0 0; }
+  .pdu-step:last-child  { border-radius:0 0 var(--radius-sm) var(--radius-sm); margin-bottom:0; }
+  .pdu-step:hover { background:var(--bg2); }
+  .pdu-num {
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600; flex-shrink:0;
+  }
+  .pdu-label    { font-size:13px; font-weight:600; color:var(--text); }
+  .pdu-sublabel { font-size:12px; color:var(--text2); }
+
+  /* ── OSI rows ── */
+  .osi-wrap { border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .osi-row {
+    display:flex; align-items:center; gap:10px; padding:9px 14px;
+    border-bottom:0.5px solid var(--border); transition:background .12s; cursor:default;
+  }
+  .osi-row:last-child { border-bottom:none; }
+  .osi-row:hover { background:var(--bg2); }
+  .osi-num  { font-size:11px; font-weight:600; width:18px; color:var(--text3); }
+  .osi-name { font-size:13px; font-weight:600; color:var(--text); min-width:110px; }
+  .osi-desc { font-size:12px; color:var(--text2); }
+
+  /* ── TCP/IP stack visual ── */
+  .stack-layer {
+    padding:12px 16px; font-size:13px; font-weight:600;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+  }
+  .stack-layer:last-child { border-bottom:none; }
+  .stack-sub { font-size:11px; font-weight:400; margin-top:3px; opacity:.8; }
+
+  /* ── Comparison ── */
+  .cmp { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:1rem; }
+  @media(max-width:500px){ .cmp{ grid-template-columns:1fr; } }
+  .cmp-title { font-size:14px; font-weight:600; color:var(--text); margin-bottom:8px; text-align:center; }
+  .cmp-layer {
+    padding:9px 12px; border-radius:6px; margin-bottom:4px;
+    font-size:12px; text-align:center; font-weight:600;
+  }
+
+  /* ── Quiz ── */
+  .quiz-q  { font-size:14px; font-weight:600; color:var(--text); margin-bottom:12px; }
+  .quiz-opts { display:flex; flex-direction:column; gap:8px; }
+  .qopt {
+    padding:10px 14px; border-radius:var(--radius-sm); font-size:13px;
+    border:1px solid var(--border2); background:var(--bg); cursor:pointer;
+    color:var(--text); text-align:right; transition:all .12s; width:100%;
+  }
+  .qopt:hover { background:var(--bg2); }
+  .qopt.correct { background:#EAF3DE; border-color:#3B6D11; color:#173404; }
+  .qopt.wrong   { background:#FCEBEB; border-color:#A32D2D; color:#501313; }
+  .qfb {
+    font-size:13px; margin-top:10px; padding:10px 14px;
+    border-radius:var(--radius-sm); line-height:1.6;
+  }
+  .qnext {
+    margin-top:12px; padding:8px 22px; border-radius:20px; font-size:13px;
+    cursor:pointer; border:1px solid var(--border2);
+    background:var(--text); color:var(--bg); font-weight:500;
+  }
+  .qnext:hover { opacity:.85; }
+  .qprog { font-size:12px; color:var(--text3); margin-bottom:10px; }
+
+  /* ── Standards org chips ── */
+  .org-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .org-chip {
+    padding:10px 14px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--bg2);
+  }
+  .org-name { font-size:13px; font-weight:600; color:var(--text); }
+  .org-desc { font-size:12px; color:var(--text2); margin-top:3px; line-height:1.5; }
+
+  /* ── Addressing demo ── */
+  .addr-row {
+    display:flex; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin:10px 0;
+  }
+  .addr-cell { flex:1; padding:10px 12px; text-align:center; }
+  .addr-label { font-size:11px; color:var(--text2); font-weight:500; }
+  .addr-val   { font-size:14px; font-weight:600; color:var(--text); margin-top:3px; }
+
+  /* ── Divider ── */
+  .divider { border:none; border-top:0.5px solid var(--border); margin:1.5rem 0; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Module 3 — Protocols &amp; Models</h1>
+    <p>Introduction to Networks 7.0 (ITN) — Cisco NetAcad</p>
+    <span class="hero-badge">ملخص شامل + اختبر نفسك</span>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="show('rules',this)">القواعد</button>
+    <button class="nav-btn" onclick="show('protocols',this)">Protocols</button>
+    <button class="nav-btn" onclick="show('suites',this)">Suites</button>
+    <button class="nav-btn" onclick="show('standards',this)">Standards</button>
+    <button class="nav-btn" onclick="show('models',this)">OSI vs TCP/IP</button>
+    <button class="nav-btn" onclick="show('encap',this)">Encapsulation</button>
+    <button class="nav-btn" onclick="show('access',this)">Data Access</button>
+    <button class="nav-btn" onclick="show('quiz',this)">اختبر نفسك</button>
+  </nav>
+
+  <!-- ═══════════════ RULES ═══════════════ -->
+  <div id="sec-rules" class="section active">
+    <p class="sec-title">القواعد — The Rules</p>
+    <p class="sec-sub">أي تواصل محتاج 3 عناصر أساسية</p>
+
+    <div class="flow-row">
+      <div class="fnode">المرسل (Source)</div>
+      <div class="farrow">→</div>
+      <div class="fnode">القناة (Channel / Media)</div>
+      <div class="farrow">→</div>
+      <div class="fnode">المستقبل (Destination)</div>
+    </div>
+
+    <div class="hl info">الاتصال مش بس كابل أو واي فاي — لازم الأجهزة تتفق على <strong>طريقة</strong> التواصل. ده هو البروتوكول.</div>
+
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin:1.2rem 0 10px;">5 متطلبات لأي بروتوكول</p>
+
+    <div class="card">
+      <span class="badge b-blue">1 — Message Encoding</span>
+      <div class="card-body">تحويل المعلومة لشكل تاني عشان تتبعت — زي تحويل الكلام لنبضات كهربائية. والـ Decoding هو العكس عند المستقبل.</div>
+    </div>
+    <div class="card">
+      <span class="badge b-teal">2 — Message Formatting &amp; Encapsulation</span>
+      <div class="card-body">كل رسالة لازم يكون ليها format محدد حسب نوعها والـ channel. زي الخطاب في ظرف — عنوان المرسل والمستقبل في أماكن محددة.</div>
+    </div>
+    <div class="card">
+      <span class="badge b-amber">3 — Message Size</span>
+      <div class="card-body">لو الرسالة كبيرة أوي بتتقسم لأجزاء أصغر (Segmentation) عشان ما تحجبش الشبكة كلها.</div>
+    </div>
+    <div class="card">
+      <span class="badge b-coral">4 — Message Timing</span>
+      <div class="card-body">
+        <strong>Flow Control</strong> — تنظيم سرعة الإرسال<br>
+        <strong>Response Timeout</strong> — كام وقت الجهاز يستنى الرد<br>
+        <strong>Access Method</strong> — امتى الجهاز يقدر يبعت، وكيفية التعامل مع الـ Collisions
+      </div>
+    </div>
+    <div class="card">
+      <span class="badge b-purple">5 — Message Delivery Options</span>
+      <div class="card-body">اختار نوع الإرسال 👇</div>
+    </div>
+
+    <div class="d-row">
+      <div class="d-card sel" onclick="pickDelivery(this,'di-uni')">
+        <svg width="48" height="36" viewBox="0 0 48 36">
+          <circle cx="8" cy="18" r="6" fill="#378ADD"/>
+          <line x1="14" y1="18" x2="36" y2="18" stroke="#378ADD" stroke-width="1.5" marker-end="url(#aw)"/>
+          <circle cx="42" cy="18" r="5" fill="#3B6D11"/>
+          <defs><marker id="aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#378ADD" stroke-width="1.5"/></marker></defs>
+        </svg>
+        <div class="d-title">Unicast</div><div class="d-desc">1 لـ 1</div>
+      </div>
+      <div class="d-card" onclick="pickDelivery(this,'di-multi')">
+        <svg width="48" height="36" viewBox="0 0 48 36">
+          <circle cx="8" cy="18" r="5" fill="#BA7517"/>
+          <line x1="13" y1="18" x2="30" y2="9"  stroke="#BA7517" stroke-width="1.2"/>
+          <line x1="13" y1="18" x2="30" y2="18" stroke="#BA7517" stroke-width="1.2"/>
+          <circle cx="35" cy="9"  r="5" fill="#3B6D11"/>
+          <circle cx="35" cy="18" r="5" fill="#3B6D11"/>
+          <circle cx="8"  cy="30" r="5" fill="#888780" opacity=".4"/>
+          <circle cx="35" cy="30" r="5" fill="#888780" opacity=".4"/>
+        </svg>
+        <div class="d-title">Multicast</div><div class="d-desc">1 لـ مجموعة</div>
+      </div>
+      <div class="d-card" onclick="pickDelivery(this,'di-broad')">
+        <svg width="48" height="36" viewBox="0 0 48 36">
+          <circle cx="8" cy="18" r="5" fill="#A32D2D"/>
+          <line x1="13" y1="18" x2="30" y2="6"  stroke="#A32D2D" stroke-width="1.2"/>
+          <line x1="13" y1="18" x2="30" y2="18" stroke="#A32D2D" stroke-width="1.2"/>
+          <line x1="13" y1="18" x2="30" y2="30" stroke="#A32D2D" stroke-width="1.2"/>
+          <circle cx="35" cy="6"  r="5" fill="#3B6D11"/>
+          <circle cx="35" cy="18" r="5" fill="#3B6D11"/>
+          <circle cx="35" cy="30" r="5" fill="#3B6D11"/>
+        </svg>
+        <div class="d-title">Broadcast</div><div class="d-desc">1 للكل</div>
+      </div>
+    </div>
+    <div id="di-uni"   class="hl info" style="display:block">زي المكالمة الخاصة — رسالة من جهاز واحد لجهاز واحد بس. مثال: طلب صفحة ويب من سيرفر.</div>
+    <div id="di-multi" class="hl info" style="display:none">زي مجموعة واتساب — رسالة لمجموعة معينة مش كل الشبكة. مثال: بث فيديو لمجموعة مشتركين.</div>
+    <div id="di-broad" class="hl info" style="display:none">زي الراديو — رسالة لكل الأجهزة على نفس الشبكة. موجودة في IPv4 بس، <strong>مش في IPv6</strong>. IPv6 بيستخدم Anycast بدلها.</div>
+  </div>
+
+  <!-- ═══════════════ PROTOCOLS ═══════════════ -->
+  <div id="sec-protocols" class="section">
+    <p class="sec-title">Protocols</p>
+    <p class="sec-sub">كل بروتوكول عنده وظيفة وformat وقواعد خاصة بيه</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>الوظيفة</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-blue">Addressing</span></td><td>تحديد المرسل والمستقبل</td></tr>
+          <tr><td><span class="badge b-teal">Reliability</span></td><td>ضمان وصول البيانات كاملة</td></tr>
+          <tr><td><span class="badge b-amber">Flow Control</span></td><td>تنظيم سرعة البيانات بين الجهازين</td></tr>
+          <tr><td><span class="badge b-coral">Sequencing</span></td><td>ترقيم كل جزء من البيانات عشان يترتب صح</td></tr>
+          <tr><td><span class="badge b-purple">Error Detection</span></td><td>كشف لو البيانات اتعطلت في الطريق</td></tr>
+          <tr><td><span class="badge b-green">App Interface</span></td><td>التواصل بين التطبيقات المختلفة</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr class="divider">
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;">لما بتفتح موقع — 4 بروتوكولات بتشتغل مع بعض</p>
+
+    <div class="card"><span class="badge b-purple">HTTP</span><div class="card-title">Hypertext Transfer Protocol</div><div class="card-body">بيتحكم في التواصل بين المتصفح والسيرفر. بيحدد شكل الطلب والرد.</div></div>
+    <div class="card"><span class="badge b-blue">TCP</span><div class="card-title">Transmission Control Protocol</div><div class="card-body">بيدير المحادثة كلها. بيضمن إن البيانات وصلت وبالترتيب الصح. وبيتحكم في الـ flow control.</div></div>
+    <div class="card"><span class="badge b-teal">IP</span><div class="card-title">Internet Protocol</div><div class="card-body">بيوصل الرسالة من المصدر للوجهة عبر الإنترنت — هو اللي بيختار أفضل طريق.</div></div>
+    <div class="card"><span class="badge b-amber">Ethernet</span><div class="card-title">Ethernet</div><div class="card-body">بينقل البيانات من NIC لـ NIC على نفس الشبكة المحلية (LAN).</div></div>
+
+    <div class="hl warn">الـ Stack من فوق لتحت: <strong>HTTP → TCP → IP → Ethernet</strong> — كل طبقة بتخدم اللي فوقها.</div>
+  </div>
+
+  <!-- ═══════════════ SUITES ═══════════════ -->
+  <div id="sec-suites" class="section">
+    <p class="sec-title">Protocol Suites</p>
+    <p class="sec-sub">مجموعة protocols مترابطة بتشتغل مع بعض لتنجز عملية تواصل كاملة</p>
+
+    <div class="hl info">TCP/IP هو الـ Suite الأكثر استخداماً في العالم — ده اللي بيشغّل الإنترنت كله. Open Standard = متاح للكل مجاناً.</div>
+
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin:1rem 0 8px;">TCP/IP — 4 طبقات</p>
+    <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;">
+      <div class="stack-layer" style="background:#EEEDFE;color:#26215C;">Application Layer<div class="stack-sub">HTTP · HTTPS · FTP · DNS · DHCP · SMTP · POP3 · IMAP · REST</div></div>
+      <div class="stack-layer" style="background:#E1F5EE;color:#085041;">Transport Layer<div class="stack-sub">TCP (connection-oriented) · UDP (connectionless)</div></div>
+      <div class="stack-layer" style="background:#E6F1FB;color:#042C53;">Internet Layer<div class="stack-sub">IPv4 · IPv6 · ICMP · OSPF · BGP · EIGRP · NAT</div></div>
+      <div class="stack-layer" style="background:#FAEEDA;color:#412402;">Network Access Layer<div class="stack-sub">Ethernet · WLAN · ARP</div></div>
+    </div>
+
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;">Suites أخرى</p>
+    <div class="g2">
+      <div class="card"><span class="badge b-green">Open</span><div class="card-title">TCP/IP</div><div class="card-body">من IETF — الأكثر شيوعاً اليوم</div></div>
+      <div class="card"><span class="badge b-green">Open</span><div class="card-title">OSI Protocols</div><div class="card-body">من ISO + ITU</div></div>
+      <div class="card"><span class="badge b-amber">Proprietary</span><div class="card-title">AppleTalk</div><div class="card-body">من Apple Inc. — قديم</div></div>
+      <div class="card"><span class="badge b-amber">Proprietary</span><div class="card-title">Novell NetWare</div><div class="card-body">من Novell Inc. — قديم</div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ STANDARDS ═══════════════ -->
+  <div id="sec-standards" class="section">
+    <p class="sec-title">Standards Organizations</p>
+    <p class="sec-sub">المعايير المفتوحة بتشجع interoperability وcompetition وinnovation</p>
+
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;">هيئات معايير الإنترنت</p>
+    <div class="org-grid">
+      <div class="org-chip"><div class="org-name">ISOC</div><div class="org-desc">تروّج للتطوير المفتوح للإنترنت</div></div>
+      <div class="org-chip"><div class="org-name">IAB</div><div class="org-desc">تدير وتطور معايير الإنترنت</div></div>
+      <div class="org-chip"><div class="org-name">IETF</div><div class="org-desc">تطوّر وتحدّث بروتوكولات TCP/IP</div></div>
+      <div class="org-chip"><div class="org-name">IRTF</div><div class="org-desc">بحث طويل الأمد في بروتوكولات الإنترنت</div></div>
+      <div class="org-chip"><div class="org-name">ICANN</div><div class="org-desc">تنسيق توزيع الـ IP addresses والـ domain names</div></div>
+      <div class="org-chip"><div class="org-name">IANA</div><div class="org-desc">تدير الـ IP addresses لـ ICANN</div></div>
+    </div>
+
+    <hr class="divider">
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;">هيئات الاتصالات والإلكترونيات</p>
+    <div class="org-grid">
+      <div class="org-chip"><div class="org-name">IEEE</div><div class="org-desc">معايير الشبكات والكهرباء والرعاية الصحية</div></div>
+      <div class="org-chip"><div class="org-name">EIA</div><div class="org-desc">معايير الأسلاك والـ connectors والـ racks</div></div>
+      <div class="org-chip"><div class="org-name">TIA</div><div class="org-desc">معايير الاتصالات، VoIP، أبراج، أقمار صناعية</div></div>
+      <div class="org-chip"><div class="org-name">ITU-T</div><div class="org-desc">ضغط الفيديو، IPTV، DSL، broadband</div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ MODELS ═══════════════ -->
+  <div id="sec-models" class="section">
+    <p class="sec-title">OSI vs TCP/IP</p>
+    <p class="sec-sub">نموذجان لوصف عمل الشبكة — OSI للتعليم، TCP/IP للتطبيق</p>
+
+    <div class="hl info">الـ Layered Model بيقسم العملية لطبقات — كل طبقة عندها وظيفة محددة ومش محتاجة تعرف تفاصيل الطبقة اللي فوقيها أو تحتيها.</div>
+
+    <div class="cmp">
+      <div>
+        <p class="cmp-title">OSI Model — 7 طبقات</p>
+        <div class="osi-wrap">
+          <div class="osi-row"><span class="osi-num">7</span><span class="osi-name">Application</span><span class="osi-desc">تواصل العمليات مع التطبيقات</span></div>
+          <div class="osi-row"><span class="osi-num">6</span><span class="osi-name">Presentation</span><span class="osi-desc">تمثيل البيانات وتحويل الصيغ</span></div>
+          <div class="osi-row"><span class="osi-num">5</span><span class="osi-name">Session</span><span class="osi-desc">إدارة جلسات التواصل</span></div>
+          <div class="osi-row"><span class="osi-num">4</span><span class="osi-name">Transport</span><span class="osi-desc">تقسيم ونقل وتجميع البيانات</span></div>
+          <div class="osi-row"><span class="osi-num">3</span><span class="osi-name">Network</span><span class="osi-desc">توجيه البيانات عبر الشبكة</span></div>
+          <div class="osi-row"><span class="osi-num">2</span><span class="osi-name">Data Link</span><span class="osi-desc">تبادل الـ frames على نفس الـ media</span></div>
+          <div class="osi-row"><span class="osi-num">1</span><span class="osi-name">Physical</span><span class="osi-desc">الاتصال الفيزيائي الفعلي</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="cmp-title">TCP/IP Model — 4 طبقات</p>
+        <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+          <div style="background:#EEEDFE;color:#26215C;padding:10px 14px;text-align:center;min-height:90px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(0,0,0,.08);">
+            <div><div style="font-weight:600;font-size:13px;">Application</div><div style="font-size:11px;margin-top:4px;opacity:.8;">HTTP · DNS · FTP</div></div>
+          </div>
+          <div style="background:#E1F5EE;color:#085041;padding:10px 14px;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(0,0,0,.08);">
+            <div style="font-weight:600;font-size:13px;">Transport</div>
+          </div>
+          <div style="background:#E6F1FB;color:#042C53;padding:10px 14px;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(0,0,0,.08);">
+            <div style="font-weight:600;font-size:13px;">Internet</div>
+          </div>
+          <div style="background:#FAEEDA;color:#412402;padding:10px 14px;text-align:center;min-height:70px;display:flex;align-items:center;justify-content:center;">
+            <div><div style="font-weight:600;font-size:13px;">Network Access</div><div style="font-size:11px;margin-top:4px;opacity:.8;">Ethernet · WLAN</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hl warn" style="margin-top:1rem;">OSI بيقسّم الـ Application لـ 3 طبقات (7,6,5) والـ Network Access لـ 2 طبقات (2,1). بس TCP/IP هو اللي بيتطبق فعلياً في الواقع.</div>
+  </div>
+
+  <!-- ═══════════════ ENCAPSULATION ═══════════════ -->
+  <div id="sec-encap" class="section">
+    <p class="sec-title">Data Encapsulation</p>
+    <p class="sec-sub">البيانات بتاخد شكل مختلف في كل طبقة — اسمه PDU</p>
+
+    <div class="hl info"><strong>Encapsulation</strong> = كل طبقة بتضيف header على البيانات. زي لما بتحط خطاب في ظرف في كرتونة في كيس توصيل.</div>
+
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin:1rem 0 8px;">PDUs — من فوق لتحت (Encapsulation) ↓</p>
+    <div>
+      <div class="pdu-step"><div class="pdu-num" style="background:#EEEDFE;color:#26215C;">1</div><div><div class="pdu-label">Data (Data Stream)</div><div class="pdu-sublabel">Application Layer — البيانات الخام</div></div></div>
+      <div class="pdu-step"><div class="pdu-num" style="background:#E1F5EE;color:#085041;">2</div><div><div class="pdu-label">Segment</div><div class="pdu-sublabel">Transport Layer — TCP بيضيف header</div></div></div>
+      <div class="pdu-step"><div class="pdu-num" style="background:#E6F1FB;color:#042C53;">3</div><div><div class="pdu-label">Packet</div><div class="pdu-sublabel">Network Layer — IP بيضيف header</div></div></div>
+      <div class="pdu-step"><div class="pdu-num" style="background:#FAEEDA;color:#412402;">4</div><div><div class="pdu-label">Frame</div><div class="pdu-sublabel">Data Link Layer — MAC بيضيف header + trailer</div></div></div>
+      <div class="pdu-step" style="border-radius:0 0 var(--radius-sm) var(--radius-sm);margin-bottom:0;"><div class="pdu-num" style="background:#F1EFE8;color:#2C2C2A;">5</div><div><div class="pdu-label">Bits (Bit Stream)</div><div class="pdu-sublabel">Physical Layer — نبضات كهربائية / ضوء / موجات</div></div></div>
+    </div>
+
+    <div class="hl warn" style="margin-top:1rem;"><strong>De-encapsulation</strong> = العملية عكسية عند المستقبل — كل طبقة بتشيل الـ header بتاعها وتبعت البيانات للطبقة اللي فوقها. من Bits → Data.</div>
+
+    <hr class="divider">
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;">Segmentation — ليه بنقسم البيانات؟</p>
+    <div class="g2">
+      <div class="card"><span class="badge b-teal">سرعة أكبر</span><div class="card-body">البيانات الكبيرة بتتبعت على أجزاء ومش بتحجز الـ link كله.</div></div>
+      <div class="card"><span class="badge b-blue">كفاءة أعلى</span><div class="card-body">لو جزء اتضيع، بنعيد بعت الجزء ده بس مش كل البيانات من الأول.</div></div>
+    </div>
+
+    <div class="hl info">TCP هو المسؤول عن الـ Sequencing — بيرقّم كل Segment عشان المستقبل يقدر يرتبهم صح.</div>
+  </div>
+
+  <!-- ═══════════════ DATA ACCESS ═══════════════ -->
+  <div id="sec-access" class="section">
+    <p class="sec-title">Data Access</p>
+    <p class="sec-sub">إزاي البيانات بتوصل — Layer 2 و Layer 3</p>
+
+    <div class="g2" style="margin-bottom:12px;">
+      <div class="card"><span class="badge b-blue">Layer 3 — IP</span><div class="card-title">Network Layer Address</div><div class="card-body">بيحمل Source IP + Destination IP. بيفضل <strong>ثابت</strong> طول الرحلة من المصدر للوجهة النهائية.</div></div>
+      <div class="card"><span class="badge b-amber">Layer 2 — MAC</span><div class="card-title">Data Link Layer Address</div><div class="card-body">بيحمل Source MAC + Destination MAC. بيتغير في كل hop/router في الطريق.</div></div>
+    </div>
+
+    <div class="hl success"><strong>القاعدة الذهبية:</strong> الـ IP Address بيفضل ثابت من الأول للآخر — الـ MAC Address بيتغير في كل router.</div>
+
+    <hr class="divider">
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;">IP Address — بيتكون من جزأين</p>
+    <div class="addr-row">
+      <div class="addr-cell" style="background:#E6F1FB;border-left:1px solid var(--border);">
+        <div class="addr-label" style="color:#185FA5;">Network Portion (IPv4) / Prefix (IPv6)</div>
+        <div class="addr-val" style="color:#042C53;">192.168.1</div>
+        <div style="font-size:11px;color:#378ADD;margin-top:3px;">نفس الرقم لكل الشبكة</div>
+      </div>
+      <div class="addr-cell" style="background:#EAF3DE;">
+        <div class="addr-label" style="color:#3B6D11;">Host Portion (IPv4) / Interface ID (IPv6)</div>
+        <div class="addr-val" style="color:#173404;">.110</div>
+        <div style="font-size:11px;color:#639922;margin-top:3px;">فريد لكل جهاز</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;">على نفس الشبكة (Same Network)</p>
+    <div class="flow-row">
+      <div class="fnode" style="background:#E6F1FB;color:#042C53;">PC1<br><small style="font-weight:400">192.168.1.110</small></div>
+      <div class="farrow">→</div>
+      <div class="fnode" style="background:#EAF3DE;color:#173404;">FTP Server<br><small style="font-weight:400">192.168.1.9</small></div>
+    </div>
+    <div class="card-body" style="font-size:13px;margin-bottom:1rem;">الـ MAC Address هيكون MAC الـ FTP Server مباشرة — مفيش router في الوسط.</div>
+
+    <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;">على شبكة تانية (Remote Network)</p>
+    <div class="flow-row" style="flex-wrap:wrap;">
+      <div class="fnode" style="font-size:12px;">PC1<br>192.168.1.110</div>
+      <div class="farrow">→</div>
+      <div class="fnode" style="background:#FAEEDA;color:#412402;font-size:12px;">R1 (Default GW)<br>11-11-11-11-11</div>
+      <div class="farrow">→</div>
+      <div class="fnode" style="background:#FAEEDA;color:#412402;font-size:12px;">R2<br>22-22-22-22-22</div>
+      <div class="farrow">→</div>
+      <div class="fnode" style="font-size:12px;">Web Server<br>172.16.1.99</div>
+    </div>
+    <div class="hl warn">الـ Destination MAC في الفريم الأول هيكون MAC الـ Default Gateway (R1) مش MAC الـ Web Server — لأن المرسل مش بيشوف الـ Web Server مباشرة. الـ IP بيفضل ثابت طول الطريق.</div>
+  </div>
+
+  <!-- ═══════════════ QUIZ ═══════════════ -->
+  <div id="sec-quiz" class="section">
+    <p class="sec-title">اختبر نفسك</p>
+    <p class="sec-sub">6 أسئلة على Module 3 كله</p>
+    <div id="quiz-container"></div>
+  </div>
+
+</div><!-- /shell -->
+
+<script>
+/* ── Nav ── */
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'quiz') { qi = 0; answered = false; renderQ(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── Delivery picker ── */
+function pickDelivery(el, infoId) {
+  document.querySelectorAll('.d-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  ['di-uni','di-multi','di-broad'].forEach(id => {
+    document.getElementById(id).style.display = id === infoId ? 'block' : 'none';
+  });
+}
+
+/* ── Quiz ── */
+const questions = [
+  { q:"أي نوع الإرسال اللي بيبعت لجهاز واحد بس؟", opts:["Broadcast","Multicast","Unicast","Anycast"], ans:2, exp:"Unicast = من 1 لـ 1. زي المكالمة الخاصة — رسالة لجهاز واحد بس. مثال: طلب صفحة ويب من سيرفر." },
+  { q:"الـ MAC Address بيتغير في كل router — صح ولا غلط؟", opts:["صح","غلط"], ans:0, exp:"صح! الـ MAC هو local addressing — بيتغير في كل router. بس الـ IP Address بيفضل ثابت طول الرحلة." },
+  { q:"الـ IP Packet هو PDU أنهي layer؟", opts:["Transport — Segment","Data Link — Frame","Network — Packet","Physical — Bits"], ans:2, exp:"الـ Packet هو PDU الـ Network Layer (Layer 3) — اللي بيضيف IP header على الـ Segment." },
+  { q:"مين المسؤول عن Sequencing الـ Segments؟", opts:["IP","HTTP","TCP","Ethernet"], ans:2, exp:"TCP هو اللي بيرقّم كل Segment عشان المستقبل يقدر يرتبهم صح حتى لو وصلوا بترتيب غلط." },
+  { q:"TCP/IP Model بيتكون من كام طبقة؟", opts:["7 طبقات","4 طبقات","5 طبقات","3 طبقات"], ans:1, exp:"TCP/IP = 4 طبقات: Application, Transport, Internet, Network Access. أما OSI فهو 7 طبقات." },
+  { q:"الـ Default Gateway هو عنوان مين؟", opts:["عنوان الـ Web Server","عنوان الـ DNS Server","عنوان الـ Router على نفس الـ LAN","عنوان الـ Switch"], ans:2, exp:"الـ Default Gateway هو الـ Router interface اللي على نفس الـ LAN — هو باب الخروج لأي شبكة تانية." }
+];
+
+let qi = 0, answered = false;
+
+function renderQ() {
+  const c = document.getElementById('quiz-container');
+  if (qi >= questions.length) {
+    c.innerHTML = '<div class="hl success" style="text-align:center;padding:2rem;font-size:15px;">خلصت الأسئلة كلها! عظيم يا بشمهندس خالد 🎉<br><br><button class="qnext" onclick="qi=0;answered=false;renderQ()">من الأول</button></div>';
+    return;
+  }
+  const q = questions[qi];
+  c.innerHTML = `
+    <p class="qprog">سؤال ${qi+1} من ${questions.length}</p>
+    <p class="quiz-q">${q.q}</p>
+    <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="qopt" id="qo${i}" onclick="answer(${i})">${o}</button>`).join('')}</div>
+    <div id="qfb"></div>
+  `;
+  answered = false;
+}
+
+function answer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qi];
+  document.querySelectorAll('.qopt').forEach((b,j) => {
+    if (j === q.ans) b.classList.add('correct');
+    else if (j === i && i !== q.ans) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('qfb');
+  const ok = i === q.ans;
+  fb.innerHTML = `
+    <div class="qfb" style="background:${ok?'#EAF3DE':'#FCEBEB'};color:${ok?'#173404':'#501313'};">
+      ${ok ? '✓ صح!' : '✗ غلط'} — ${q.exp}
+    </div>
+    <button class="qnext" onclick="qi++;renderQ()">${qi < questions.length-1 ? 'السؤال الجاي →' : 'إنهاء'}</button>
+  `;
+}
+</script>
+</body>
+</html>
